@@ -1,10 +1,9 @@
 // ================= USERS PAGE =================
 // config.js and layout.js must be loaded before this file
 
-const token = localStorage.getItem("token");
-const user = JSON.parse(localStorage.getItem("user"));
+const user = window.getUser();
 
-if (!token) {
+if (!user.id) {
   window.location.href = "../login.html";
 }
 
@@ -24,7 +23,7 @@ async function loadUsers() {
       <div class="empty-state">
         <div class="empty-icon">⚠️</div>
         <div class="empty-title">Error loading users</div>
-        <div class="empty-description">${error.message}</div>
+        <div class="empty-description">${escapeHtml(error.message)}</div>
       </div>
     `;
   }
@@ -66,13 +65,13 @@ function displayUsers(users) {
         <td><span class="badge ${roleClass}">${u.role}</span></td>
         <td>
           <div style="display: flex; gap: 8px;">
-            <select class="form-select form-select-sm" onchange="window.changeRole('${u._id}', this.value)" style="width: 120px;">
+            <select class="form-select form-select-sm" data-user-role-id="${escapeHtml(u._id)}" style="width: 120px;">
               <option value="author" ${u.role === "author" ? "selected" : ""}>Author</option>
               <option value="reviewer" ${u.role === "reviewer" ? "selected" : ""}>Reviewer</option>
               <option value="chair" ${u.role === "chair" ? "selected" : ""}>Chair</option>
               <option value="admin" ${u.role === "admin" ? "selected" : ""}>Admin</option>
             </select>
-            <button class="btn btn-danger btn-sm" onclick="window.deleteUser('${u._id}')" ${u._id === user.id ? 'disabled' : ''}>Delete</button>
+            <button class="btn btn-danger btn-sm" data-user-delete-id="${escapeHtml(u._id)}" ${u._id === user.id ? 'disabled' : ''}>Delete</button>
           </div>
         </td>
       </tr>
@@ -81,6 +80,14 @@ function displayUsers(users) {
   
   html += `</tbody></table></div>`;
   container.innerHTML = html;
+  container.onchange = event => {
+    const select = event.target.closest("[data-user-role-id]");
+    if (select) changeRole(select.dataset.userRoleId, select.value);
+  };
+  container.onclick = event => {
+    const button = event.target.closest("[data-user-delete-id]");
+    if (button) deleteUser(button.dataset.userDeleteId);
+  };
 }
 
 async function changeRole(userId, newRole) {
@@ -147,12 +154,13 @@ async function addUser() {
 
 function escapeHtml(str) {
   if (!str) return "";
-  return str.replace(/[&<>]/g, function(m) {
-    if (m === "&") return "&amp;";
-    if (m === "<") return "&lt;";
-    if (m === ">") return "&gt;";
-    return m;
-  });
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[m]));
 }
 
 // Make functions globally available

@@ -1,10 +1,9 @@
 // ================= REVIEWS PAGE =================
 // config.js and layout.js must be loaded before this file
 
-const token = localStorage.getItem("token");
 const user = window.getUser();
 
-if (!token) {
+if (!user.id) {
   window.location.href = "../login.html";
 }
 
@@ -95,7 +94,13 @@ function displayReviews(papers) {
 
 function escapeHtml(str) {
   if (!str) return "";
-  return String(str).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[m]));
 }
 
 window.loadReviews = loadReviews;

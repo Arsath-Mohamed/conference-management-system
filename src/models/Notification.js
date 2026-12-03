@@ -8,11 +8,13 @@ const notificationSchema = new mongoose.Schema({
   },
   message: {
     type: String,
-    required: true
+    required: true,
+    maxlength: 1000
   },
   link: {
     type: String,
-    default: ""
+    default: "",
+    maxlength: 500
   },
   read: {
     type: Boolean,

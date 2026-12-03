@@ -1,10 +1,11 @@
 // ================= DASHBOARD PAGE =================
-const token = localStorage.getItem("token");
-if (!token) window.location.href = "../login.html";
+if (!window.getUser().id) window.location.href = "../login.html";
 
 async function loadDashboard() {
   try {
     const user = window.getUser();
+    const nameElement = document.getElementById("dashboard-user-name");
+    if (nameElement) nameElement.innerText = user.name || "there";
 
     // ---- STATS ----
     const data = await apiCall("/dashboard");
@@ -17,7 +18,7 @@ async function loadDashboard() {
     if (user.role === "admin" || user.role === "chair") {
       document.getElementById("total-users").innerText = stats.users || 0;
     } else {
-      const usersCard = document.querySelector(".stat-card:last-child");
+      const usersCard = document.getElementById("users-stat");
       if (usersCard) usersCard.style.display = "none";
     }
 
@@ -33,6 +34,16 @@ async function loadDashboard() {
 
   } catch (error) {
     console.error("Dashboard load error:", error);
+    document.querySelectorAll(".dashboard-stats .stat-value").forEach(value => {
+      value.innerText = "—";
+    });
+    document.querySelectorAll("#active-conferences, #recent-activity").forEach(container => {
+      container.innerHTML = `
+        <div class="empty-state dashboard-error">
+          <div class="empty-title">Workspace data is unavailable</div>
+          <div class="empty-description">${escapeHtml(error.message)} Configure the database to load live conference data.</div>
+        </div>`;
+    });
   }
 }
 
@@ -119,7 +130,13 @@ function displayRecentPapers(papers) {
 
 function escapeHtml(str) {
   if (!str) return "";
-  return String(str).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[m]));
 }
 
 window.loadDashboard = loadDashboard;

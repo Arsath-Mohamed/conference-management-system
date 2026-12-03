@@ -3,318 +3,187 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="description" content="Conference Management System: The elegant platform for authors, reviewers, and organizers to collaborate seamlessly.">
-  <title>Conference Management System</title>
-  <link rel="stylesheet" href="css/style.css">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
-  <style>
-    body {
-      margin: 0;
-      padding: 0;
-      font-family: 'Outfit', 'Inter', sans-serif;
-      background: #09090b; /* Deep zinc */
-      background-image: radial-gradient(circle at 50% 0%, #18181b 0%, #09090b 80%);
-      color: #e4e4e7;
-      overflow-x: hidden;
-      min-height: 100vh;
-    }
-
-    @keyframes fadeUp {
-      from { opacity: 0; transform: translateY(30px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    /* Navbar */
-    .navbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 24px 48px;
-      max-width: 1400px;
-      margin: 0 auto;
-    }
-
-    .nav-logo {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: -0.5px;
-      color: #e4e4e7;
-    }
-
-    /* Hero Section */
-    .hero {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      min-height: calc(100vh - 100px);
-      text-align: center;
-      padding: 0 24px;
-      max-width: 1000px;
-      margin: 0 auto;
-      animation: fadeUp 1s cubic-bezier(0.16, 1, 0.3, 1) forwards;
-    }
-
-    .hero-badge {
-      display: inline-flex;
-      align-items: center;
-      padding: 8px 16px;
-      border-radius: 100px;
-      background: rgba(255, 255, 255, 0.03);
-      border: 1px solid rgba(255, 255, 255, 0.1);
-      font-size: 14px;
-      font-weight: 500;
-      color: #a1a1aa;
-      margin-bottom: 24px;
-    }
-
-    .hero h1 {
-      font-size: 72px;
-      font-weight: 800;
-      line-height: 1.1;
-      margin-bottom: 24px;
-      letter-spacing: -2px;
-    }
-
-    .hero h1 span {
-      background: linear-gradient(135deg, #ffffff, #a1a1aa);
-      -webkit-background-clip: text;
-      background-clip: text;
-      -webkit-text-fill-color: transparent;
-    }
-
-    .hero p {
-      font-size: 20px;
-      color: #a1a1aa;
-      max-width: 600px;
-      margin-bottom: 48px;
-      line-height: 1.6;
-      font-family: 'Inter', sans-serif;
-    }
-
-    /* Cards Container */
-    .login-options {
-      display: flex;
-      gap: 24px;
-      flex-wrap: wrap;
-      justify-content: center;
-      width: 100%;
-    }
-
-    .login-card {
-      background: #18181b;
-      border: 1px solid #27272a;
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      border-radius: 24px;
-      padding: 40px;
-      width: 320px;
-      text-align: left;
-      transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-      text-decoration: none;
-      color: white;
-      position: relative;
-      overflow: hidden;
-    }
-
-    .login-card:hover {
-      transform: translateY(-10px);
-      background: rgba(255, 255, 255, 0.05);
-      border-color: rgba(255, 255, 255, 0.2);
-      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
-    }
-
-    .login-card::before {
-      content: '';
-      position: absolute;
-      top: 0; left: 0; right: 0; height: 4px;
-      background: linear-gradient(90deg, #3b82f6, #60a5fa);
-      opacity: 0;
-      transition: opacity 0.3s;
-    }
-
-    .login-card.admin-card::before {
-      background: linear-gradient(90deg, #8b5cf6, #a78bfa);
-    }
-
-    .login-card:hover::before {
-      opacity: 1;
-    }
-
-    .card-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 16px;
-      background: rgba(59, 130, 246, 0.1);
-      color: #60a5fa;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 24px;
-    }
-    
-    .admin-card .card-icon {
-      background: rgba(139, 92, 246, 0.1);
-      color: #a78bfa;
-    }
-
-    .login-card h3 {
-      font-size: 24px;
-      font-weight: 600;
-      margin-bottom: 12px;
-    }
-
-    .login-card p {
-      font-size: 15px;
-      color: #94a3b8;
-      margin-bottom: 32px;
-      line-height: 1.5;
-      font-family: 'Inter', sans-serif;
-    }
-
-    .card-btn {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-weight: 500;
-      color: #60a5fa;
-      font-size: 16px;
-      transition: gap 0.3s;
-    }
-
-    .admin-card .card-btn {
-      color: #a78bfa;
-    }
-
-    .login-card:hover .card-btn {
-      gap: 16px;
-    }
-
-    @media (max-width: 768px) {
-      .hero h1 { font-size: 48px; }
-      .navbar { padding: 20px; }
-      .login-card { width: 100%; max-width: 320px; }
-    }
-  </style>
+  <meta name="description" content="Plan conferences, manage submissions, coordinate peer review, and publish a polished program in one workspace.">
+  <meta name="theme-color" content="#f6f8fb">
+  <title>Conference — A clearer way to run your event</title>
+  <link rel="stylesheet" href="css/landing.css">
 </head>
 <body>
-
-  <nav class="navbar">
-    <div class="nav-logo">
-      <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"></path>
-        <polyline points="3.27 6.96 12 12.01 20.73 6.96"></polyline>
-        <line x1="12" y1="22.08" x2="12" y2="12"></line>
-      </svg>
-      Conference System
-    </div>
-  </nav>
-
-  <main class="hero">
-    <div id="conference-status-badge" style="display: none;"></div>
-    <h1>Manage your events<br>with <span>elegance</span>.</h1>
-    <p>The all-in-one conference management system designed for authors, reviewers, and organizers to collaborate seamlessly.</p>
-
-    <div class="login-options">
-      <!-- User Login -->
-      <a href="login.html" class="login-card">
-        <div class="card-icon">
-          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"></path>
-            <circle cx="12" cy="7" r="4"></circle>
+  <header class="site-header">
+    <nav class="navigation page-width" aria-label="Main navigation">
+      <a class="brand" href="index.html" aria-label="Conference home">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none">
+            <path d="M16 3 28 9.5v13L16 29 4 22.5v-13L16 3Z" stroke="currentColor" stroke-width="1.8"/>
+            <path d="m4.5 9.7 11.5 6.6 11.5-6.6M16 16.3V28" stroke="currentColor" stroke-width="1.8"/>
           </svg>
-        </div>
-        <h3>Authors & Reviewers</h3>
-        <p>Submit papers, track reviews, and manage your conference schedule.</p>
-        <div class="card-btn">
-          Sign In Portal
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
-        </div>
+        </span>
+        <span class="brand-name">Conference<span class="brand-period">.</span></span>
       </a>
 
-      <!-- Admin Login -->
-      <a href="admin-login.html" class="login-card admin-card">
-        <div class="card-icon">
-          <svg aria-hidden="true" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
-            <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
-          </svg>
+      <div class="nav-links">
+        <a href="#workflow">Workflow</a>
+        <a href="#for-teams">For teams</a>
+      </div>
+
+      <div class="nav-actions">
+        <a class="nav-sign-in" href="login.html">Sign in</a>
+        <a class="button button-small button-dark" href="register.html">Create account</a>
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero page-width">
+      <div class="hero-copy">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> CONFERENCE OPERATIONS, IN ONE PLACE</div>
+        <h1>Great events start with <span>a clearer process.</span></h1>
+        <p class="hero-description">Bring submissions, peer review, decisions, and your event program together in one calm, organized workspace.</p>
+        <div class="hero-actions">
+          <a class="button button-primary" href="#workflow">
+            Explore the workflow
+            <svg aria-hidden="true" viewBox="0 0 20 20" fill="none"><path d="M4 10h12m-5-5 5 5-5 5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          </a>
+          <a class="button button-secondary" href="login.html">Sign in to your workspace</a>
         </div>
-        <h3>Admin & Chairs</h3>
-        <p>Manage users, oversee paper assignments, and configure the event.</p>
-        <div class="card-btn">
-          Admin Login
-          <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+        <div class="workspace-status" id="workspace-status" role="status" aria-live="polite">
+          <span class="status-dot"></span>
+          <span>Checking workspace status…</span>
         </div>
-      </a>
-    </div>
+      </div>
+
+      <div class="workflow-preview" aria-label="Preview of the conference workflow">
+        <div class="preview-topbar">
+          <div class="window-controls" aria-hidden="true"><i></i><i></i><i></i></div>
+          <span>Conference workspace</span>
+          <span class="preview-menu" aria-hidden="true">•••</span>
+        </div>
+        <div class="preview-content">
+          <div class="preview-heading">
+            <div>
+              <span class="preview-kicker">YOUR EVENT, AT A GLANCE</span>
+              <h2>A thoughtful process<br>from start to stage.</h2>
+            </div>
+            <span class="preview-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M5 19V9m7 10V5m7 14v-7" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg>
+            </span>
+          </div>
+          <div class="preview-progress"><span></span></div>
+          <ol class="preview-steps">
+            <li class="preview-step is-current">
+              <span class="step-number">01</span>
+              <span class="step-copy"><strong>Set up your event</strong><small>Dates, topics &amp; submission rules</small></span>
+              <span class="step-check" aria-hidden="true">✓</span>
+            </li>
+            <li class="preview-step">
+              <span class="step-number">02</span>
+              <span class="step-copy"><strong>Collect submissions</strong><small>One clear home for every paper</small></span>
+              <span class="step-arrow" aria-hidden="true">↗</span>
+            </li>
+            <li class="preview-step">
+              <span class="step-number">03</span>
+              <span class="step-copy"><strong>Coordinate peer review</strong><small>Assignments, feedback &amp; decisions</small></span>
+              <span class="step-arrow" aria-hidden="true">↗</span>
+            </li>
+            <li class="preview-step">
+              <span class="step-number">04</span>
+              <span class="step-copy"><strong>Build the program</strong><small>Turn accepted work into an event</small></span>
+              <span class="step-arrow" aria-hidden="true">↗</span>
+            </li>
+          </ol>
+          <div class="preview-note">
+            <span class="note-icon" aria-hidden="true">✦</span>
+            <span><strong>One connected workflow</strong><small>Less admin overhead. More room for great ideas.</small></span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workflow-section" id="workflow">
+      <div class="page-width">
+        <div class="section-heading">
+          <div>
+            <div class="eyebrow">A PROCESS PEOPLE CAN FOLLOW</div>
+            <h2>Every stage, in sync.</h2>
+          </div>
+          <p>Clear ownership and a shared view help organizers, authors, and reviewers stay focused on the work that matters.</p>
+        </div>
+        <div class="workflow-grid">
+          <article class="workflow-card">
+            <span class="card-index">01</span>
+            <span class="workflow-icon icon-blue" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><rect x="4" y="5" width="16" height="15" rx="2" stroke="currentColor" stroke-width="1.7"/><path d="M8 3v4m8-4v4M4 10h16" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Set up the event</h3>
+            <p>Publish the call for papers, define key dates, and make expectations clear from day one.</p>
+          </article>
+          <article class="workflow-card">
+            <span class="card-index">02</span>
+            <span class="workflow-icon icon-teal" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M7 3h7l5 5v13H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v6h5M9 14h6m-6 4h6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Receive submissions</h3>
+            <p>Give authors a consistent place to submit work and follow its progress.</p>
+          </article>
+          <article class="workflow-card">
+            <span class="card-index">03</span>
+            <span class="workflow-icon icon-violet" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><circle cx="9" cy="8" r="3" stroke="currentColor" stroke-width="1.7"/><path d="M3.5 20v-1.5A4.5 4.5 0 0 1 8 14h2a4.5 4.5 0 0 1 4.5 4.5V20m.5-14a3 3 0 0 1 0 5.8m2 2.2a4.5 4.5 0 0 1 3.5 4.4V20" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+            </span>
+            <h3>Run peer review</h3>
+            <p>Coordinate reviewer assignments, structured feedback, and evidence-based decisions.</p>
+          </article>
+          <article class="workflow-card">
+            <span class="card-index">04</span>
+            <span class="workflow-icon icon-amber" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h16M8 15l3-4 3 2 5-7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/><circle cx="19" cy="6" r="1.5" fill="currentColor"/></svg>
+            </span>
+            <h3>Shape the program</h3>
+            <p>Move accepted work into a schedule that is easy for your team and attendees to follow.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section class="teams-section page-width" id="for-teams">
+      <div class="teams-intro">
+        <div class="eyebrow">BUILT AROUND THE PEOPLE DOING THE WORK</div>
+        <h2>One platform.<br><span>Clear roles.</span></h2>
+        <p>Keep the process transparent while giving every participant the right tools and visibility.</p>
+      </div>
+      <div class="role-list">
+        <article class="role-row">
+          <span class="role-symbol role-author" aria-hidden="true">A</span>
+          <div><h3>Authors</h3><p>Submit work and follow decisions in one place.</p></div>
+          <a href="register.html" aria-label="Create an author account">↗</a>
+        </article>
+        <article class="role-row">
+          <span class="role-symbol role-reviewer" aria-hidden="true">R</span>
+          <div><h3>Reviewers</h3><p>Manage assignments and provide structured feedback.</p></div>
+          <a href="login.html" aria-label="Sign in as a reviewer">↗</a>
+        </article>
+        <article class="role-row">
+          <span class="role-symbol role-organizer" aria-hidden="true">O</span>
+          <div><h3>Organizers &amp; chairs</h3><p>Oversee submissions, decisions, and event planning.</p></div>
+          <a href="admin-login.html" aria-label="Sign in as an organizer">↗</a>
+        </article>
+      </div>
+    </section>
   </main>
 
-  <footer style="text-align: center; padding: 24px; color: #64748b; font-size: 14px; width: 100%;">
-    &copy; 2026 Conference Management System. All rights reserved.
+  <footer class="site-footer">
+    <div class="page-width footer-content">
+      <a class="brand footer-brand" href="index.html">
+        <span class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 32 32" fill="none"><path d="M16 3 28 9.5v13L16 29 4 22.5v-13L16 3Z" stroke="currentColor" stroke-width="1.8"/><path d="m4.5 9.7 11.5 6.6 11.5-6.6M16 16.3V28" stroke="currentColor" stroke-width="1.8"/></svg>
+        </span>
+        <span class="brand-name">Conference<span class="brand-period">.</span></span>
+      </a>
+      <p>Thoughtful tools for thoughtful events.</p>
+      <span class="copyright">&copy; 2026 Conference</span>
+    </div>
   </footer>
 
-  <script>
-    // Smarter redirect logic
-    const token = localStorage.getItem("token");
-    const user = JSON.parse(localStorage.getItem("user") || "{}");
-    
-    if (token && user.role) {
-      const isAdminGroup = (user.role === 'admin' || user.role === 'chair');
-      
-      // Target the cards specifically
-      const userCard = document.querySelector('.login-card:not(.admin-card)');
-      const adminCard = document.querySelector('.login-card.admin-card');
-      
-      if (isAdminGroup) {
-        // Person is an Admin/Chair
-        adminCard.href = 'pages/dashboard.html';
-        adminCard.querySelector('.card-btn').innerHTML = 'Go to Dashboard <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
-        
-        // For the other group, let them sign in as someone else
-        userCard.querySelector('.card-btn').innerHTML = 'Sign in as Author <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
-      } else {
-        // Person is an Author/Reviewer
-        userCard.href = 'pages/dashboard.html';
-        userCard.querySelector('.card-btn').innerHTML = 'Go to Dashboard <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
-        
-        // For the admin group, let them switch
-        adminCard.querySelector('.card-btn').innerHTML = 'Executive Access <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>';
-      }
-    }
-
-    // --- Dynamic Conference Status Badge ---
-    const API_BASE_URL = window.location.hostname === 'localhost' ? 'http://localhost:5000/api' : '/api';
-    
-    async function checkStatus() {
-      try {
-        const res = await fetch(`${API_BASE_URL}/settings`);
-        const json = await res.json();
-        const settings = json.data || {};
-        const badge = document.getElementById('conference-status-badge');
-        
-        if (settings.isConferenceAnnounced) {
-          document.querySelector('h1').innerHTML = settings.name + '<br>with <span>elegance</span>.';
-          let dateStr = settings.submissionDeadline ? new Date(settings.submissionDeadline).toLocaleDateString() : 'TBD';
-          badge.innerHTML = '<span style="background: rgba(34, 197, 94, 0.1); color: #4ade80; border: 1px solid rgba(34, 197, 94, 0.2);" class="hero-badge">🟢 Submissions Open until ' + dateStr + '</span>';
-        } else {
-          badge.innerHTML = '<span style="background: rgba(251, 191, 36, 0.1); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.2);" class="hero-badge">🟡 Coming Soon</span>';
-        }
-        badge.style.display = 'block';
-      } catch (e) {
-        console.error("Status check failed", e);
-        // Fallback badge if API fails
-        const badge = document.getElementById('conference-status-badge');
-        badge.innerHTML = '<span class="hero-badge">✨ Next-Gen Conference Platform</span>';
-        badge.style.display = 'block';
-      }
-    }
-    checkStatus();
-  </script>
+  <script src="js/landing.js"></script>
 </body>
 </html>

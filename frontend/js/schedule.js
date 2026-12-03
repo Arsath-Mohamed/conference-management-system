@@ -1,10 +1,9 @@
 // ================= SCHEDULE PAGE =================
 // config.js and layout.js must be loaded before this file
 
-const token = localStorage.getItem("token");
-const user = JSON.parse(localStorage.getItem("user"));
+const user = window.getUser();
 
-if (!token) {
+if (!user || !user.id) {
   window.location.href = "../login.html";
 }
 
@@ -55,9 +54,9 @@ function displaySchedule(scheduledPapers) {
       <tr>
         <td><strong>${escapeHtml(paper.paperTitle)}</strong></td>
         <td>${escapeHtml(paper.authorName)}</td>
-        <td>${paper.date || "TBD"}</td>
-        <td>${paper.time || "TBD"}</td>
-        <td>${paper.room || "TBD"}</td>
+        <td>${escapeHtml(paper.date || "TBD")}</td>
+        <td>${escapeHtml(paper.time || "TBD")}</td>
+        <td>${escapeHtml(paper.room || "TBD")}</td>
       </tr>
     `;
   });
@@ -73,12 +72,13 @@ function displaySchedule(scheduledPapers) {
 
 function escapeHtml(str) {
   if (!str) return "";
-  return str.replace(/[&<>]/g, function(m) {
-    if (m === "&") return "&amp;";
-    if (m === "<") return "&lt;";
-    if (m === ">") return "&gt;";
-    return m;
-  });
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[m]));
 }
 
 // Make function global

@@ -1,9 +1,11 @@
 // ================= LAYOUT MANAGER (FIXED) =================
 
 (function() {
+  let activePdfUrl = null;
+
   // Theme Management
   function initTheme() {
-    const savedTheme = localStorage.getItem("theme") || "dark";
+    const savedTheme = localStorage.getItem("theme") || "light";
     document.documentElement.setAttribute("data-theme", savedTheme);
     updateThemeIcons(savedTheme);
   }
@@ -136,34 +138,66 @@
     setTimeout(() => toast.remove(), 3000);
   }
 
-  function openPdfPreview(url, title = "Document Preview") {
-    const overlay = document.createElement("div");
-    overlay.className = "modal-overlay";
-    overlay.id = "pdf-preview-modal";
-    
-    overlay.innerHTML = `
-      <div class="modal-content">
-        <div class="modal-header">
-          <h4 style="margin:0;">${title}</h4>
-          <button class="btn btn-outline btn-sm" onclick="Layout.closePdfPreview()">✕ Close</button>
-        </div>
-        <div class="modal-body">
-          <iframe src="${url}" width="100%" height="100%" style="border:none;"></iframe>
-        </div>
-      </div>
-    `;
-    
-    document.body.appendChild(overlay);
-    document.body.style.overflow = "hidden";
-    
-    overlay.addEventListener("click", (e) => {
-      if (e.target === overlay) closePdfPreview();
-    });
+  async function openPdfPreview(paperId, variant = "paper", title = "Document Preview") {
+    try {
+      const url = `${API_BASE_URL}/papers/${encodeURIComponent(paperId)}/file/${encodeURIComponent(variant)}`;
+      const response = await fetch(url, {
+        credentials: "same-origin",
+        headers: { Accept: "application/pdf" }
+      });
+      if (!response.ok) throw new Error(`Document request failed (${response.status}).`);
+
+      const previewUrl = URL.createObjectURL(await response.blob());
+      closePdfPreview();
+      activePdfUrl = previewUrl;
+
+      const overlay = document.createElement("div");
+      overlay.className = "modal-overlay";
+      overlay.id = "pdf-preview-modal";
+
+      const modal = document.createElement("div");
+      modal.className = "modal-content";
+      const header = document.createElement("div");
+      header.className = "modal-header";
+      const heading = document.createElement("h4");
+      heading.style.margin = "0";
+      heading.textContent = title;
+      const closeButton = document.createElement("button");
+      closeButton.className = "btn btn-outline btn-sm";
+      closeButton.textContent = "✕ Close";
+      closeButton.addEventListener("click", closePdfPreview);
+      header.append(heading, closeButton);
+
+      const body = document.createElement("div");
+      body.className = "modal-body";
+      const frame = document.createElement("iframe");
+      frame.src = activePdfUrl;
+      frame.title = title;
+      frame.width = "100%";
+      frame.height = "100%";
+      frame.style.border = "none";
+      body.appendChild(frame);
+      modal.append(header, body);
+      overlay.appendChild(modal);
+
+      document.body.appendChild(overlay);
+      document.body.style.overflow = "hidden";
+      overlay.addEventListener("click", event => {
+        if (event.target === overlay) closePdfPreview();
+      });
+    } catch (error) {
+      console.error("Document preview failed.", error);
+      showToast("Could not load this document.", "error");
+    }
   }
 
   function closePdfPreview() {
     const modal = document.getElementById("pdf-preview-modal");
     if (modal) modal.remove();
+    if (activePdfUrl) {
+      URL.revokeObjectURL(activePdfUrl);
+      activePdfUrl = null;
+    }
     document.body.style.overflow = "auto";
   }
 
@@ -188,11 +222,14 @@
       }
 
       list.innerHTML = notes.map(n => `
-        <div class="notification-item ${n.read ? '' : 'unread'}" onclick="Layout.markAsRead('${n._id}', '${n.link}')">
+        <div class="notification-item ${n.read ? '' : 'unread'}" data-notification-id="${escapeHtml(n._id)}" data-notification-link="${escapeHtml(n.link || '')}">
           <div style="margin-bottom: 4px;">${escapeHtml(n.message)}</div>
           <div style="font-size: 10px; color: var(--text-muted);">${new Date(n.createdAt).toLocaleString()}</div>
         </div>
       `).join('');
+      list.querySelectorAll("[data-notification-id]").forEach(item => {
+        item.addEventListener("click", () => markAsRead(item.dataset.notificationId, item.dataset.notificationLink));
+      });
     } catch (err) { console.error("Notes fetch error:", err); }
   }
 
@@ -200,16 +237,17 @@
     try {
       await apiCall(`/notifications/${id}/read`, { method: 'PUT' });
       if (link) {
-        const isInsidePages = window.location.pathname.includes("/pages/");
-        // If the link starts with /pages/ and we are ALREADY in /pages/, strip it
-        const finalLink = (isInsidePages && link.startsWith("/pages/")) 
-          ? link.replace("/pages/", "") 
-          : link;
-        window.location.href = finalLink;
+        const destination = new URL(link, window.location.origin);
+        if (destination.origin !== window.location.origin) {
+          throw new Error("Notification link must stay within this site.");
+        }
+        window.location.assign(destination.href);
       } else {
         fetchNotifications();
       }
-    } catch (err) {}
+    } catch (err) {
+      showToast("Could not open this notification.", "error");
+    }
   }
 
   async function clearNotifications(e) {
@@ -218,12 +256,20 @@
     try {
       await apiCall("/notifications", { method: 'DELETE' });
       fetchNotifications();
-    } catch (err) {}
+    } catch (err) {
+      showToast("Could not clear notifications.", "error");
+    }
   }
   
   function escapeHtml(str) {
     if (!str) return "";
-    return String(str).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+    return String(str).replace(/[&<>"']/g, m => ({
+      "&": "&amp;",
+      "<": "&lt;",
+      ">": "&gt;",
+      '"': "&quot;",
+      "'": "&#39;"
+    }[m]));
   }
   
   // Start the layout process
@@ -243,9 +289,17 @@
   });
   
   function logout() {
-    localStorage.clear();
-    const isInsidePages = window.location.pathname.includes("/pages/");
-    window.location.href = isInsidePages ? "../login.html" : "login.html";
+    fetch(`${API_BASE_URL}/auth/logout`, {
+      method: "POST",
+      credentials: "same-origin"
+    }).catch(error => {
+      console.error("Logout request failed.", error);
+    }).finally(() => {
+      localStorage.removeItem("token");
+      localStorage.removeItem("user");
+      const isInsidePages = window.location.pathname.includes("/pages/");
+      window.location.href = isInsidePages ? "../login.html" : "login.html";
+    });
   }
   
   window.Layout = { showToast, openPdfPreview, closePdfPreview, fetchNotifications, markAsRead, clearNotifications };

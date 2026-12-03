@@ -12,19 +12,19 @@
   --danger: #ef4444;
   --info: #3b82f6;
   
-  --bg-primary: #18181b;
-  --bg-secondary: #09090b;
-  --bg-tertiary: #27272a;
-  --bg-sidebar: #09090b;
+  --bg-primary: #ffffff;
+  --bg-secondary: #f6f8fb;
+  --bg-tertiary: #eef2f7;
+  --bg-sidebar: #15233b;
   
-  --text-primary: #f4f4f5;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
-  --text-sidebar: #e4e4e7;
-  --text-sidebar-muted: #a1a1aa;
+  --text-primary: #1b2941;
+  --text-secondary: #526179;
+  --text-muted: #7b879a;
+  --text-sidebar: #f1f5fb;
+  --text-sidebar-muted: #a7b3c5;
   
-  --border-light: #27272a;
-  --border-medium: #3f3f46;
+  --border-light: #e3e9f1;
+  --border-medium: #cbd5e1;
   
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
@@ -47,21 +47,20 @@
 }
 
 /* ================= LIGHT THEME OVERRIDES ================= */
-:root[data-theme="light"] {
-  --bg-primary: #ffffff;
-  --bg-secondary: #f8fafc;
-  --bg-tertiary: #f1f5f9;
-  --bg-sidebar: #0f172a; /* Keep sidebar dark for contrast? Or make it light? Let's make it light for a true light theme. */
-  --bg-sidebar: #ffffff;
-  
-  --text-primary: #0f172a;
-  --text-secondary: #475569;
-  --text-muted: #94a3b8;
-  --text-sidebar: #0f172a;
-  --text-sidebar-muted: #64748b;
-  
-  --border-light: #e2e8f0;
-  --border-medium: #cbd5e1;
+:root[data-theme="dark"] {
+  --bg-primary: #18181b;
+  --bg-secondary: #09090b;
+  --bg-tertiary: #27272a;
+  --bg-sidebar: #09090b;
+
+  --text-primary: #f4f4f5;
+  --text-secondary: #a1a1aa;
+  --text-muted: #71717a;
+  --text-sidebar: #e4e4e7;
+  --text-sidebar-muted: #a1a1aa;
+
+  --border-light: #27272a;
+  --border-medium: #3f3f46;
   
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
   --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
@@ -258,6 +257,10 @@ body {
   display: inline-flex;
   align-items: center;
   gap: 8px;
+}
+
+.app-header .logout-btn {
+  color: var(--text-secondary);
 }
 
 .logout-btn .logout-icon {
@@ -885,6 +888,20 @@ body {
   
   .user-info {
     display: none;
+  }
+}
+
+@media (max-width: 480px) {
+  .app-header {
+    padding: 0 14px;
+  }
+
+  .app-header .user-menu {
+    gap: 8px;
+  }
+
+  .app-header .logout-btn {
+    padding: 6px 9px;
   }
 }
 

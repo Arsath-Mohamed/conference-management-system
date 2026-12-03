@@ -32,10 +32,9 @@
   <script src="../js/config.js"></script>
   <script src="../js/layout.js"></script>
   <script>
-    const token = localStorage.getItem("token");
     const user = window.getUser();
     
-    if (!token) {
+    if (!user.id) {
       window.location.href = "../login.html";
     }
     
@@ -113,7 +112,7 @@
                 <label class="form-label">Responding to Reviewer</label>
                 <select id="rebuttal-reviewer-select" class="form-input">
                   <option value="">-- Select Reviewer --</option>
-                  ${reviews.map(r => `<option value="${r.reviewerId || r._id}">${escapeHtml(r.reviewerName || 'Reviewer')}</option>`).join('')}
+                  ${reviews.map(r => `<option value="${escapeHtml(r.reviewerId || r._id)}">${escapeHtml(r.reviewerName || 'Reviewer')}</option>`).join('')}
                 </select>
               </div>
               <div class="form-group">
@@ -139,7 +138,8 @@
               <p style="font-size: 14px; margin-bottom: 16px;">Congratulations! Your paper has been accepted. Please upload the final camera-ready version below.</p>
               ${paper.finalFile ? `
                 <div style="margin-bottom: 16px; color: var(--success); font-weight: 600;">
-                  ✅ Final version already uploaded: <a href="${UPLOAD_BASE_URL}/${paper.finalFile}" target="_blank">View Final PDF</a>
+                  ✅ Final version already uploaded:
+                  <button type="button" class="btn btn-success btn-sm" data-preview-file="final">View Final PDF</button>
                 </div>
               ` : ''}
               <div class="form-group">
@@ -164,21 +164,21 @@
               ${paper.schedule?.date ? `
                 <div style="margin-bottom: 12px; padding: 10px; background: rgba(16,185,129,0.1); border-radius: 8px; font-size: 13px;">
                   <strong style="color: #10b981;">✅ Already Scheduled:</strong>
-                  &nbsp; ${paper.schedule.date} &nbsp;|&nbsp; ${paper.schedule.time || 'TBD'} &nbsp;|&nbsp; ${paper.schedule.room || 'TBD'}
+                  &nbsp; ${escapeHtml(paper.schedule.date)} &nbsp;|&nbsp; ${escapeHtml(paper.schedule.time || 'TBD')} &nbsp;|&nbsp; ${escapeHtml(paper.schedule.room || 'TBD')}
                 </div>
               ` : '<p style="font-size: 13px; color: var(--text-muted); margin-bottom: 12px;">No schedule set yet. Fill in the details below.</p>'}
               <div style="display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 12px;">
                 <div class="form-group">
                   <label class="form-label">Date</label>
-                  <input type="date" id="sched-date" class="form-input" value="${paper.schedule?.date || ''}">
+                  <input type="date" id="sched-date" class="form-input" value="${escapeHtml(paper.schedule?.date || '')}">
                 </div>
                 <div class="form-group">
                   <label class="form-label">Time</label>
-                  <input type="time" id="sched-time" class="form-input" value="${paper.schedule?.time || ''}">
+                  <input type="time" id="sched-time" class="form-input" value="${escapeHtml(paper.schedule?.time || '')}">
                 </div>
                 <div class="form-group">
                   <label class="form-label">Room / Hall</label>
-                  <input type="text" id="sched-room" class="form-input" placeholder="e.g. Hall A" value="${paper.schedule?.room || ''}">
+                  <input type="text" id="sched-room" class="form-input" placeholder="e.g. Hall A" value="${escapeHtml(paper.schedule?.room || '')}">
                 </div>
               </div>
               <button class="btn btn-success btn-sm" style="width: 100%; margin-top: 4px;" onclick="schedulePresentation()">
@@ -266,8 +266,8 @@
           <h4 style="margin-top: 0; margin-bottom: 12px;">Abstract</h4>
           <p style="color: var(--text-secondary); line-height: 1.6; white-space: pre-wrap;">${escapeHtml(paper.abstract)}</p>
           <div style="margin-top: 20px; display: flex; gap: 12px;">
-            <button onclick="Layout.openPdfPreview('${UPLOAD_BASE_URL}/${paper.file}', '${escapeHtml(paper.title)}')" class="btn btn-outline btn-sm">Preview Manuscript</button>
-            ${paper.finalFile ? `<button onclick="Layout.openPdfPreview('${UPLOAD_BASE_URL}/${paper.finalFile}', 'FINAL: ${escapeHtml(paper.title)}')" class="btn btn-success btn-sm">Preview Final Version</button>` : ''}
+            <button type="button" data-preview-file="paper" class="btn btn-outline btn-sm">Preview Manuscript</button>
+            ${paper.finalFile ? `<button type="button" data-preview-file="final" class="btn btn-success btn-sm">Preview Final Version</button>` : ''}
           </div>
         </div>
 
@@ -276,6 +276,13 @@
         ${reviewerActions}
         ${adminActions}
       `;
+      container.querySelectorAll("[data-preview-file]").forEach(button => {
+        button.addEventListener("click", () => {
+          const variant = button.dataset.previewFile;
+          const title = variant === "final" ? `FINAL: ${paper.title}` : paper.title;
+          window.Layout.openPdfPreview(paper._id, variant, title);
+        });
+      });
     }
 
     async function uploadFinal() {
@@ -325,7 +332,11 @@
         
         reviewers.forEach(r => {
           if (assignedIds.includes(r._id)) {
-             assignedContainer.innerHTML += `<span class="badge badge-info" style="font-size: 10px;">${r.name} ✓</span>`;
+             const badge = document.createElement("span");
+             badge.className = "badge badge-info";
+             badge.style.fontSize = "10px";
+             badge.textContent = `${r.name} ✓`;
+             assignedContainer.appendChild(badge);
           } else {
             const opt = document.createElement('option');
             opt.value = r._id; opt.innerText = r.name;
@@ -410,7 +421,13 @@
 
     function escapeHtml(str) {
       if (!str) return "";
-      return String(str).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+      return String(str).replace(/[&<>"']/g, m => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#39;"
+      }[m]));
     }
 
     window.onload = loadPaperDetail;
