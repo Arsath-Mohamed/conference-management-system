@@ -8,7 +8,8 @@ const demoPassword = "ConferenceDemo123!";
 const demoUsers = [
   { name: "Demo Organizer", email: "admin@conference.local", role: "admin" },
   { name: "Demo Author", email: "author@conference.local", role: "author" },
-  { name: "Demo Reviewer", email: "reviewer@conference.local", role: "reviewer" }
+  { name: "Demo Reviewer", email: "reviewer@conference.local", role: "reviewer" },
+  { name: "Demo Chair", email: "chair@conference.local", role: "chair" }
 ];
 
 async function seedDemoData() {

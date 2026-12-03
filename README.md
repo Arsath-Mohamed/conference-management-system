@@ -2,7 +2,9 @@
 
 A full-stack workspace for managing academic conference submissions from the call for papers through peer review, decisions, and event scheduling.
 
-**Public demo:** Not deployed yet. The screenshots below show the local demo. A public deployment needs production environment settings and persistent document storage.
+**Walkthrough:** [Watch the 75-second author, reviewer, and chair screen recording](docs/videos/workflow-demo.mp4), recorded against the local demo.
+
+**Public demo:** Not deployed yet. The screenshots and recording show the local demo. A public deployment needs production environment settings and persistent document storage.
 
 ## What it does
 
@@ -14,7 +16,7 @@ Organizers create conferences and manage submissions; authors submit papers and 
 - PDF paper submissions, reviewer assignments, structured reviews, and rebuttals
 - Accept/reject/revision decisions and scheduling for accepted papers
 - Organizer dashboard, notifications, and role-based user management
-- Local demo mode with seeded organizer, author, and reviewer accounts
+- Local demo mode with seeded organizer, author, reviewer, and chair accounts
 
 ### Tech stack
 
@@ -60,6 +62,7 @@ These demo accounts are for local testing only:
 | Organizer | `admin@conference.local` | `ConferenceDemo123!` |
 | Author | `author@conference.local` | `ConferenceDemo123!` |
 | Reviewer | `reviewer@conference.local` | `ConferenceDemo123!` |
+| Chair | `chair@conference.local` | `ConferenceDemo123!` |
 
 The demo command refuses to run when `NODE_ENV=production`; never use demo accounts in a deployed environment.
 
