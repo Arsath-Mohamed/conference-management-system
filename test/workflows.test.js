@@ -31,6 +31,12 @@ test("author, reviewer, and organizer can complete the conference workflow", asy
       password: await bcrypt.hash("TestAccount123!", 4),
       role: "admin"
     });
+    const chair = await User.create({
+      name: "Test Chair",
+      email: "chair@example.test",
+      password: admin.password,
+      role: "chair"
+    });
 
     server = startServer(0, "127.0.0.1");
     await once(server, "listening");
@@ -102,6 +108,11 @@ test("author, reviewer, and organizer can complete the conference workflow", asy
 
     const health = await request("/api/health");
     assert.equal(health.body.data.database, "connected");
+    assert.equal((await request("/api/papers/not-a-valid-id/rebuttal", {
+      method: "PUT",
+      token: authorSession.token,
+      body: { content: "A test response.", reviewerId: reviewer.id }
+    })).status, 400);
 
     const settings = await request("/api/settings");
     assert.equal(settings.status, 200);
@@ -271,7 +282,7 @@ test("author, reviewer, and organizer can complete the conference workflow", asy
     const dashboard = await request("/api/dashboard", { token: adminSession.token });
     assert.equal(dashboard.body.data.totalPapers, 1);
     assert.equal(dashboard.body.data.pending, 1);
-    assert.equal(dashboard.body.data.users, 4);
+    assert.equal(dashboard.body.data.users, 5);
 
     const prematureRevision = new FormData();
     prematureRevision.append("file", new Blob(["%PDF-1.4 premature"], { type: "application/pdf" }), "premature.pdf");
@@ -295,6 +306,35 @@ test("author, reviewer, and organizer can complete the conference workflow", asy
     const reviewsDuringRevision = await request(`/api/reviews?paperId=${paper._id}`, { token: authorSession.token });
     assert.equal(reviewsDuringRevision.body.data.length, 1);
 
+    const originalSave = Paper.prototype.save;
+    Paper.prototype.save = async function (...args) {
+      if (String(this._id) === paper._id && this.status === "under_review" && this.file !== paper.file) {
+        throw new Error("Simulated paper-save failure.");
+      }
+      return originalSave.apply(this, args);
+    };
+    let failedRevisionUpload;
+    try {
+      const failedRevision = new FormData();
+      failedRevision.append("file", new Blob(["%PDF-1.4 failed save"], { type: "application/pdf" }), "failed-revision.pdf");
+      failedRevisionUpload = await request(`/api/papers/${paper._id}/revision`, {
+        method: "PUT",
+        token: authorSession.token,
+        body: failedRevision
+      });
+    } finally {
+      Paper.prototype.save = originalSave;
+    }
+    assert.equal(failedRevisionUpload.status, 500);
+    assert.equal(await Review.countDocuments({ paperId: paper._id }), 1);
+    const unchangedPaper = await Paper.findById(paper._id);
+    assert.equal(unchangedPaper.status, "revision");
+    assert.equal(unchangedPaper.file, paper.file);
+    assert.deepEqual(
+      (await fs.readdir(uploadDirectory)).filter(file => !preexistingUploads.has(file)),
+      [paper.file]
+    );
+
     const revisedVersion = new FormData();
     revisedVersion.append("file", new Blob(["%PDF-1.4 revised"], { type: "application/pdf" }), "revised.pdf");
     const revisionUpload = await request(`/api/papers/${paper._id}/revision`, {
@@ -310,6 +350,15 @@ test("author, reviewer, and organizer can complete the conference workflow", asy
     uploadedFiles.push(revisionUpload.body.data.file);
     assert.equal(await Review.countDocuments({ paperId: paper._id }), 0);
     await assert.rejects(fs.access(path.join(uploadDirectory, paper.file)), { code: "ENOENT" });
+    const revisionNotifications = await Notification.find({
+      message: `A revised manuscript has been submitted for: ${paper.title}`
+    }).select("userId link");
+    assert.equal(revisionNotifications.length, 3);
+    assert.deepEqual(
+      new Set(revisionNotifications.map(notification => notification.userId.toString())),
+      new Set([admin._id.toString(), chair._id.toString(), reviewer.id])
+    );
+    assert.ok(revisionNotifications.every(notification => notification.link === `/pages/paper-detail.html?id=${paper._id}`));
 
     const reviewerPapersAfterRevision = await request("/api/papers", { token: reviewerSession.token });
     assert.equal(reviewerPapersAfterRevision.body.data[0].isReviewed, false);

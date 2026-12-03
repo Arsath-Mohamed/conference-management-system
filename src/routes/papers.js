@@ -348,7 +348,6 @@ router.put("/:id/revision", isAuthor, uploadRateLimit, upload.single("file"), as
     }
 
     const previousFiles = [...new Set([paper.file, paper.finalFile].filter(Boolean))];
-    await Review.deleteMany({ paperId: paper._id });
     paper.file = req.file.filename;
     paper.finalFile = null;
     paper.status = "under_review";
@@ -359,12 +358,32 @@ router.put("/:id/revision", isAuthor, uploadRateLimit, upload.single("file"), as
     await paper.save();
     paperSaved = true;
 
+    await Review.deleteMany({ paperId: paper._id });
+
+    const [chairs, assignedReviewers] = await Promise.all([
+      User.find({ role: { $in: ["chair", "admin"] } }).select("_id").lean(),
+      User.find({ _id: { $in: paper.reviewerIds } }).select("_id").lean()
+    ]);
+    const recipientIds = new Set(
+      [...chairs, ...assignedReviewers].map(user => user._id.toString())
+    );
+    if (recipientIds.size > 0) {
+      await Notification.insertMany([...recipientIds].map(userId => ({
+        userId,
+        message: `A revised manuscript has been submitted for: ${paper.title}`,
+        link: `/pages/paper-detail.html?id=${paper._id}`
+      })));
+    }
+
     await Promise.all(previousFiles.map(removeUpload));
     res.json({ success: true, message: "Revised manuscript uploaded successfully.", data: paper });
   } catch (error) {
     console.error(`[ERROR] Paper revision upload failed: ${error.message}`);
     if (req.file && !paperSaved) await removeUpload(req.file.filename);
-    res.status(500).json({ success: false, message: "Internal server error." });
+    const message = paperSaved
+      ? "The revised manuscript was saved, but follow-up processing failed. Contact the conference chair."
+      : "Internal server error.";
+    res.status(500).json({ success: false, message });
   }
 });
 
@@ -514,6 +533,10 @@ router.put("/:id/review", isReviewer, async (req, res) => {
 // SUBMIT REBUTTAL (Author only)
 router.put("/:id/rebuttal", async (req, res) => {
   try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return res.status(400).json({ success: false, message: "Invalid paper ID." });
+    }
+
     const { content, reviewerId } = req.body;
     const paper = await Paper.findById(req.params.id);
     
@@ -521,8 +544,7 @@ router.put("/:id/rebuttal", async (req, res) => {
     if (paper.authorId.toString() !== req.user.id) {
       return res.status(403).json({ message: "Only the author can submit a rebuttal." });
     }
-    if (!mongoose.isValidObjectId(req.params.id) ||
-        typeof content !== "string" || !content.trim() || content.length > 5000 ||
+    if (typeof content !== "string" || !content.trim() || content.length > 5000 ||
         !mongoose.isValidObjectId(reviewerId) ||
         !paper.reviewerIds.some(id => id.toString() === reviewerId)) {
       return res.status(400).json({ success: false, message: "Provide a response for one of this paper's assigned reviewers." });

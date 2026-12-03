@@ -1,4 +1,32 @@
+function setAuthMessage(message, type = "error") {
+  const messageElement = document.getElementById("auth-message");
+  if (!messageElement) {
+    console.error("Authentication message container is missing.");
+    return;
+  }
+
+  messageElement.textContent = message;
+  messageElement.hidden = false;
+  messageElement.classList.toggle("auth-message-error", type === "error");
+  messageElement.classList.toggle("auth-message-success", type === "success");
+  messageElement.setAttribute("role", type === "success" ? "status" : "alert");
+  messageElement.setAttribute("aria-live", type === "success" ? "polite" : "assertive");
+}
+
+function clearAuthMessage() {
+  const messageElement = document.getElementById("auth-message");
+  if (!messageElement) {
+    console.error("Authentication message container is missing.");
+    return;
+  }
+
+  messageElement.textContent = "";
+  messageElement.hidden = true;
+  messageElement.classList.remove("auth-message-error", "auth-message-success");
+}
+
 async function login() {
+  clearAuthMessage();
   const email = document.getElementById("email").value;
   const password = document.getElementById("password").value;
 
@@ -11,7 +39,7 @@ async function login() {
 
     const json = await response.json();
     if (!response.ok || !json.success) {
-      alert(json.message || "Login failed");
+      setAuthMessage(json.message || "Login failed.");
       return;
     }
 
@@ -21,11 +49,12 @@ async function login() {
     window.location.href = "pages/dashboard.html";
   } catch (error) {
     console.error("Login error:", error);
-    alert("Server error. Please try again.");
+    setAuthMessage("Server error. Please try again.");
   }
 }
 
 async function adminLogin() {
+  clearAuthMessage();
   const email = document.getElementById("email").value;
   const password = document.getElementById("password").value;
   const submitBtn = document.getElementById("login-btn-text");
@@ -40,14 +69,14 @@ async function adminLogin() {
 
     const json = await response.json();
     if (!response.ok || !json.success) {
-      alert(json.message || "Login failed");
+      setAuthMessage(json.message || "Login failed.");
       if (submitBtn) submitBtn.innerText = "Sign in to Dashboard";
       return;
     }
 
     const data = json.data;
     if (data.user.role !== "admin" && data.user.role !== "chair") {
-      alert("Access Denied: You are not authorized for the Admin Portal.");
+      setAuthMessage("You are not authorized for the Admin Portal.");
       if (submitBtn) submitBtn.innerText = "Sign in to Dashboard";
       return;
     }
@@ -57,19 +86,20 @@ async function adminLogin() {
     window.location.href = "pages/dashboard.html";
   } catch (error) {
     console.error("Admin Login error:", error);
-    alert("Server error. Please try again.");
+    setAuthMessage("Server error. Please try again.");
     if (submitBtn) submitBtn.innerText = "Sign in to Dashboard";
   }
 }
 
 async function register() {
+  clearAuthMessage();
   const name = document.getElementById("name").value;
   const email = document.getElementById("email").value;
   const password = document.getElementById("password").value;
   const role = document.getElementById("role").value;
 
   if (!name || !email || !password) {
-    alert("Please fill all fields");
+    setAuthMessage("Please fill in all fields.");
     return;
   }
 
@@ -82,15 +112,17 @@ async function register() {
 
     const json = await response.json();
     if (!response.ok || !json.success) {
-      alert(json.message || "Registration failed");
+      setAuthMessage(json.message || "Registration failed.");
       return;
     }
 
-    alert("Registration successful! Please login.");
-    window.location.href = "login.html";
+    setAuthMessage("Registration successful. Redirecting to sign in...", "success");
+    window.setTimeout(() => {
+      window.location.href = "login.html?registered=1";
+    }, 900);
   } catch (error) {
     console.error("Register error:", error);
-    alert("Server error. Please try again.");
+    setAuthMessage("Server error. Please try again.");
   }
 }
 
@@ -104,4 +136,8 @@ function togglePassword() {
     pass.type = "password";
     btn.textContent = "Show";
   }
+}
+
+if (new URLSearchParams(window.location.search).get("registered") === "1") {
+  setAuthMessage("Your account is ready. Sign in to continue.", "success");
 }

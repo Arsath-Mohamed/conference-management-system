@@ -23,6 +23,7 @@
       </div>
       
       <form onsubmit="event.preventDefault(); register()">
+        <p id="auth-message" class="auth-message" role="status" aria-live="polite" hidden></p>
         <div class="form-group">
           <label class="form-label">Full name</label>
           <input type="text" id="name" class="form-input" placeholder="John Doe" required>

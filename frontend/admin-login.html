@@ -55,6 +55,7 @@
       </div>
       
       <form onsubmit="event.preventDefault(); adminLogin()">
+        <p id="auth-message" class="auth-message" role="status" aria-live="polite" hidden></p>
         <div class="form-group">
           <label class="form-label">Admin Email</label>
           <input type="email" id="email" class="form-input" placeholder="admin@example.com" required>
