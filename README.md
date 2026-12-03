@@ -13,7 +13,7 @@ Organizers create conferences and manage submissions; authors submit papers and 
 ### Features
 
 - Conference setup, topics, dates, and submission management
-- PDF paper submissions, reviewer assignments, structured reviews, and rebuttals
+- PDF submissions and revision resubmissions, reviewer assignments, structured reviews, and rebuttals
 - Accept/reject/revision decisions and scheduling for accepted papers
 - Organizer dashboard, notifications, and role-based user management
 - Local demo mode with seeded organizer, author, reviewer, and chair accounts
