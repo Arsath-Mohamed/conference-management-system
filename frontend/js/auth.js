@@ -10,15 +10,13 @@ async function login() {
     });
 
     const json = await response.json();
-    console.log("LOGIN RESPONSE:", json);
-
     if (!response.ok || !json.success) {
       alert(json.message || "Login failed");
       return;
     }
 
     const data = json.data;
-    localStorage.setItem("token", data.token);
+    localStorage.removeItem("token");
     localStorage.setItem("user", JSON.stringify(data.user));
     window.location.href = "pages/dashboard.html";
   } catch (error) {
@@ -41,8 +39,6 @@ async function adminLogin() {
     });
 
     const json = await response.json();
-    console.log("ADMIN LOGIN RESPONSE:", json);
-
     if (!response.ok || !json.success) {
       alert(json.message || "Login failed");
       if (submitBtn) submitBtn.innerText = "Sign in to Dashboard";
@@ -56,7 +52,7 @@ async function adminLogin() {
       return;
     }
 
-    localStorage.setItem("token", data.token);
+    localStorage.removeItem("token");
     localStorage.setItem("user", JSON.stringify(data.user));
     window.location.href = "pages/dashboard.html";
   } catch (error) {
@@ -85,8 +81,6 @@ async function register() {
     });
 
     const json = await response.json();
-    console.log("REGISTER RESPONSE:", json);
-
     if (!response.ok || !json.success) {
       alert(json.message || "Registration failed");
       return;

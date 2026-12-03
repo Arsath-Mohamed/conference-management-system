@@ -1,21 +1,36 @@
 const jwt = require("jsonwebtoken");
-const SECRET = process.env.JWT_SECRET || "secret123";
+const User = require("../models/User");
+const SECRET = require("../config/jwt");
 
-function auth(req, res, next) {
+async function auth(req, res, next) {
   const authHeader = req.headers.authorization;
+  const token = authHeader && authHeader.startsWith("Bearer ")
+    ? authHeader.substring(7)
+    : req.cookies?.conference_session;
 
-  if (!authHeader) {
+  if (!token) {
     return res.status(401).json({ success: false, message: "No token provided" });
   }
 
-  const token = authHeader.startsWith("Bearer ") ? authHeader.substring(7) : authHeader;
-
   try {
-    const decoded = jwt.verify(token, SECRET);
-    req.user = decoded;
+    const decoded = jwt.verify(token, SECRET, { algorithms: ["HS256"] });
+    const user = await User.findById(decoded.id).select("_id email name role").lean();
+    if (!user) {
+      return res.status(401).json({ success: false, message: "Invalid token" });
+    }
+    req.user = {
+      id: user._id.toString(),
+      email: user.email,
+      name: user.name,
+      role: user.role
+    };
     next();
   } catch (error) {
-    return res.status(401).json({ success: false, message: "Invalid token" });
+    if (error.name === "JsonWebTokenError" || error.name === "TokenExpiredError" || error.name === "CastError") {
+      return res.status(401).json({ success: false, message: "Invalid token" });
+    }
+    console.error("[ERROR] Authentication lookup failed.", error.message);
+    return res.status(503).json({ success: false, message: "Authentication service is unavailable." });
   }
 }
 

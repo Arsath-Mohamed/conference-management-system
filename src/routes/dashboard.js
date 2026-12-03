@@ -10,10 +10,18 @@ router.use(auth);
 // GET /api/dashboard
 router.get("/", async (req, res) => {
   try {
-    const totalPapers = await Paper.countDocuments();
-    const accepted = await Paper.countDocuments({ status: "accepted" });
-    const pending = await Paper.countDocuments({ status: "pending" });
-    const usersCount = await User.countDocuments();
+    const isChair = req.user.role === "admin" || req.user.role === "chair";
+    const paperFilter = isChair
+      ? {}
+      : req.user.role === "reviewer"
+        ? { reviewerIds: req.user.id }
+        : { authorId: req.user.id };
+    const [totalPapers, accepted, pending, usersCount] = await Promise.all([
+      Paper.countDocuments(paperFilter),
+      Paper.countDocuments({ ...paperFilter, status: "accepted" }),
+      Paper.countDocuments({ ...paperFilter, status: { $in: ["pending", "under_review"] } }),
+      isChair ? User.countDocuments() : Promise.resolve(null)
+    ]);
 
     const stats = {
       totalPapers,
@@ -25,7 +33,7 @@ router.get("/", async (req, res) => {
     res.json({ success: true, data: stats || {} });
   } catch (error) {
     console.error(`[ERROR] Dashboard fetch failed: ${error.message}`);
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Internal server error." });
   }
 });
 

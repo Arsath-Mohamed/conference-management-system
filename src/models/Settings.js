@@ -7,11 +7,13 @@ const settingsSchema = new mongoose.Schema({
   },
   name: {
     type: String,
-    default: "Annual Conference"
+    default: "Annual Conference",
+    maxlength: 160
   },
   description: {
     type: String,
-    default: "Welcome to our annual conference."
+    default: "Welcome to our annual conference.",
+    maxlength: 5000
   },
   submissionDeadline: {
     type: Date,
@@ -23,7 +25,8 @@ const settingsSchema = new mongoose.Schema({
   },
   location: {
     type: String,
-    default: "TBD"
+    default: "TBD",
+    maxlength: 200
   }
 });
 

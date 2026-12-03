@@ -10,7 +10,10 @@ router.use(auth);
 router.get("/", async (req, res) => {
   try {
     // Collect all papers with a schedule
-    const papers = await Paper.find({ "schedule.date": { $ne: null } }).select("title authorName schedule");
+    const papers = await Paper.find({
+      status: "accepted",
+      "schedule.date": { $ne: null }
+    }).select("title authorName schedule");
     
     const schedule = papers.map(p => ({
       paperTitle: p.title,
@@ -20,11 +23,10 @@ router.get("/", async (req, res) => {
       room: p.schedule.room
     }));
 
-    console.log(`[API] GET /schedule | Found: ${schedule.length}`);
     res.json({ success: true, data: schedule || [] });
   } catch (error) {
     console.error(`[ERROR] Schedule fetch failed: ${error.message}`);
-    res.status(500).json({ success: false, message: error.message });
+    res.status(500).json({ success: false, message: "Internal server error." });
   }
 });
 

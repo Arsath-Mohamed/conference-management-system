@@ -5,52 +5,62 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Dashboard - Conference Management System</title>
   <link rel="stylesheet" href="../css/style.css">
+  <link rel="stylesheet" href="../css/dashboard.css">
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 </head>
-<body>
+<body class="dashboard-page">
   <div class="app">
     <div id="sidebar-container"></div>
     <main class="main-content">
       <div id="header-container"></div>
 
       <div class="page-container">
+        <div class="page-header dashboard-heading">
+          <div>
+            <div class="dashboard-eyebrow">YOUR CONFERENCE WORKSPACE</div>
+            <h1>Welcome back, <span id="dashboard-user-name">there</span></h1>
+            <p class="page-description">A clear view of your submissions, decisions, and event activity.</p>
+          </div>
+          <a class="btn btn-primary dashboard-action" href="papers.html">View papers <span aria-hidden="true">→</span></a>
+        </div>
 
         <!-- Stats Grid -->
-        <div class="stats-grid">
+        <div class="stats-grid dashboard-stats">
           <div class="stat-card">
-            <div class="stat-icon">📄</div>
+            <div class="stat-icon stat-icon-blue" aria-hidden="true">01</div>
             <div>
               <div class="stat-value" id="total-papers">0</div>
               <div class="stat-label">Total Papers</div>
             </div>
           </div>
           <div class="stat-card">
-            <div class="stat-icon">✓</div>
+            <div class="stat-icon stat-icon-green" aria-hidden="true">02</div>
             <div>
               <div class="stat-value" id="accepted-papers">0</div>
               <div class="stat-label">Accepted</div>
             </div>
           </div>
           <div class="stat-card">
-            <div class="stat-icon">⏳</div>
+            <div class="stat-icon stat-icon-amber" aria-hidden="true">03</div>
             <div>
               <div class="stat-value" id="pending-papers">0</div>
-              <div class="stat-label">Pending</div>
+              <div class="stat-label">In progress</div>
             </div>
           </div>
-          <div class="stat-card">
-            <div class="stat-icon">👥</div>
+          <div class="stat-card" id="users-stat">
+            <div class="stat-icon stat-icon-violet" aria-hidden="true">04</div>
             <div>
               <div class="stat-value" id="total-users">0</div>
-              <div class="stat-label">Total Users</div>
+              <div class="stat-label">Community members</div>
             </div>
           </div>
         </div>
 
+        <div class="dashboard-panels">
         <!-- Active Conferences -->
-        <div class="card" style="margin-bottom: 24px;">
+        <div class="card dashboard-panel">
           <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
-            <h3 class="card-title">🏛️ Active Conferences</h3>
+            <h3 class="card-title">Active conferences</h3>
             <a href="conferences.html" class="btn btn-sm btn-primary">Manage →</a>
           </div>
           <div class="card-body">
@@ -59,10 +69,11 @@
         </div>
 
         <!-- Recent Papers -->
-        <div class="card">
+        <div class="card dashboard-panel">
           <div class="card-header" style="display:flex;justify-content:space-between;align-items:center;">
-            <h3 class="card-title">📋 Recent Papers</h3>
+            <h3 class="card-title">Recent papers</h3>
             <a href="papers.html" class="btn btn-sm btn-primary">View All →</a>
+          </div>
           </div>
           <div class="card-body">
             <div id="recent-activity"></div>

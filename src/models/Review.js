@@ -13,7 +13,8 @@ const reviewSchema = new mongoose.Schema({
   },
   reviewerName: {
     type: String,
-    required: true
+    required: true,
+    maxlength: 100
   },
   rating: {
     type: Number,
@@ -23,7 +24,8 @@ const reviewSchema = new mongoose.Schema({
   },
   comments: {
     type: String,
-    required: true
+    required: true,
+    maxlength: 5000
   },
   recommendation: {
     type: String,

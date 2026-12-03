@@ -1,8 +1,7 @@
 // ================= CONFERENCES PAGE =================
-const token = localStorage.getItem("token");
 const user = window.getUser();
 
-if (!token) window.location.href = "../login.html";
+if (!user.id) window.location.href = "../login.html";
 
 let allConferences = [];
 let editingId = null;
@@ -17,7 +16,7 @@ async function loadConferences() {
     allConferences = Array.isArray(data) ? data : [];
     renderConferences(allConferences);
   } catch (err) {
-    container.innerHTML = `<div class="empty-state"><div class="empty-title">Failed to load conferences</div><div class="empty-description">${err.message}</div></div>`;
+    container.innerHTML = `<div class="empty-state"><div class="empty-title">Failed to load conferences</div><div class="empty-description">${escapeHtml(err.message)}</div></div>`;
   }
 }
 
@@ -65,11 +64,11 @@ function renderConferences(list) {
       ${isEditor ? `
       <td>
         <div style="display:flex;gap:8px;flex-wrap:wrap;">
-          <button class="btn btn-sm btn-primary" onclick="openEdit('${c._id}')">Edit</button>
-          <button class="btn btn-sm ${c.status === 'open' ? 'btn-warning' : 'btn-success'}" onclick="toggleStatus('${c._id}','${c.status}')">
+          <button class="btn btn-sm btn-primary" data-conference-action="edit" data-conference-id="${escapeHtml(c._id)}">Edit</button>
+          <button class="btn btn-sm ${c.status === 'open' ? 'btn-warning' : 'btn-success'}" data-conference-action="toggle" data-conference-id="${escapeHtml(c._id)}" data-status="${escapeHtml(c.status)}">
             ${c.status === 'open' ? 'Close' : 'Re-Open'}
           </button>
-          <button class="btn btn-sm btn-danger" onclick="deleteConference('${c._id}','${escapeHtml(c.name)}')">Delete</button>
+          <button class="btn btn-sm btn-danger" data-conference-action="delete" data-conference-id="${escapeHtml(c._id)}" data-conference-name="${escapeHtml(c.name)}">Delete</button>
         </div>
       </td>` : ""}
     </tr>`;
@@ -77,6 +76,17 @@ function renderConferences(list) {
 
   html += "</tbody></table></div>";
   container.innerHTML = html;
+  container.onclick = event => {
+    const button = event.target.closest("[data-conference-action]");
+    if (!button) return;
+    if (button.dataset.conferenceAction === "edit") {
+      openEdit(button.dataset.conferenceId);
+    } else if (button.dataset.conferenceAction === "toggle") {
+      toggleStatus(button.dataset.conferenceId, button.dataset.status);
+    } else if (button.dataset.conferenceAction === "delete") {
+      deleteConference(button.dataset.conferenceId, button.dataset.conferenceName);
+    }
+  };
 }
 
 // ---- CREATE ----
@@ -205,7 +215,13 @@ async function deleteConference(id, name) {
 
 function escapeHtml(str) {
   if (!str) return "";
-  return String(str).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[m]));
 }
 
 window.createConference = createConference;

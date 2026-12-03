@@ -1,24 +1,13 @@
 // ================= SHARED CONFIGURATION =================
 
-// Use absolute URLs for local development, relative for production
-const isLocal = window.location.hostname === 'localhost' || window.location.hostname === '127.0.0.1';
-
-const API_BASE_URL = isLocal 
-  ? 'http://localhost:5000/api' 
-  : `${window.location.origin}/api`;
-
-const UPLOAD_BASE_URL = isLocal
-  ? 'http://localhost:5000/uploads'
-  : `${window.location.origin}/uploads`;
+const API_BASE_URL = `${window.location.origin}/api`;
 
 // Helper function
 async function apiCall(endpoint, options = {}) {
-  const token = localStorage.getItem("token");
-
   const defaultOptions = {
+    credentials: "same-origin",
     headers: {
-      "Content-Type": "application/json",
-      ...(token && { "Authorization": `Bearer ${token}` })
+      "Content-Type": "application/json"
     }
   };
 
@@ -39,8 +28,6 @@ async function apiCall(endpoint, options = {}) {
     const response = await fetch(`${API_BASE_URL}${endpoint}`, mergedOptions);
     const json = await response.json();
 
-    console.log("API RESPONSE:", json);
-
     if (!response.ok || !json.success) {
       const errorMsg = json.message || `HTTP ${response.status}`;
       throw new Error(errorMsg);
@@ -49,7 +36,12 @@ async function apiCall(endpoint, options = {}) {
     return json.data || [];
   } catch (error) {
     console.error(`[API ERROR] ${endpoint}:`, error);
-    alert(`Failed to load data: ${error.message}`); // Show specific error
+    const message = `Could not load data: ${error.message}`;
+    if (window.Layout && typeof window.Layout.showToast === "function") {
+      window.Layout.showToast(message, "error");
+    } else {
+      console.error(message);
+    }
     throw error;
   }
 }

@@ -1,8 +1,7 @@
 // ================= PAPERS PAGE =================
-const token = localStorage.getItem("token");
 const user = window.getUser();
 
-if (!token) window.location.href = "../login.html";
+if (!user.id) window.location.href = "../login.html";
 
 let allPapers = [];
 let allConferences = [];
@@ -48,7 +47,11 @@ function updateConferenceTopics() {
     conf.topics.forEach(topic => {
       const label = document.createElement("label");
       label.style.cssText = "display:flex;align-items:center;gap:4px;background:#1e293b;padding:4px 8px;border-radius:4px;font-size:12px;cursor:pointer;color:var(--text-primary);";
-      label.innerHTML = `<input type="checkbox" name="topics" value="${topic}"> ${topic}`;
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.name = "topics";
+      checkbox.value = topic;
+      label.append(checkbox, document.createTextNode(` ${topic}`));
       container.appendChild(label);
     });
   }
@@ -145,11 +148,11 @@ function displayPapers(papers) {
       <td>
         <div style="display:flex;gap:6px;flex-wrap:wrap;">
           <a href="paper-detail.html?id=${p._id}" class="btn btn-sm btn-primary">View</a>
-          ${p.file ? `<button onclick="Layout.openPdfPreview('${UPLOAD_BASE_URL}/${p.file}','${escapeHtml(p.title)}')" class="btn btn-sm btn-secondary">📄 PDF</button>` : ''}
+          ${p.file ? `<button class="btn btn-sm btn-secondary" data-paper-action="preview" data-paper-id="${escapeHtml(p._id)}" data-paper-title="${escapeHtml(p.title)}">📄 PDF</button>` : ''}
           ${isEditor ? `
-            <button class="btn btn-sm btn-warning" onclick="openAssign('${p._id}','${escapeHtml(p.title)}')">👤 Assign</button>
-            <button class="btn btn-sm btn-success" onclick="openDecision('${p._id}','${escapeHtml(p.title)}')">⚖️ Decide</button>
-            <button class="btn btn-sm btn-danger" onclick="deletePaper('${p._id}')">🗑️</button>
+            <button class="btn btn-sm btn-warning" data-paper-action="assign" data-paper-id="${escapeHtml(p._id)}" data-paper-title="${escapeHtml(p.title)}">👤 Assign</button>
+            <button class="btn btn-sm btn-success" data-paper-action="decide" data-paper-id="${escapeHtml(p._id)}" data-paper-title="${escapeHtml(p.title)}">⚖️ Decide</button>
+            <button class="btn btn-sm btn-danger" data-paper-action="delete" data-paper-id="${escapeHtml(p._id)}">🗑️</button>
           ` : ''}
         </div>
       </td>
@@ -158,6 +161,21 @@ function displayPapers(papers) {
 
   html += "</tbody></table></div>";
   container.innerHTML = html;
+  container.onclick = event => {
+    const button = event.target.closest("[data-paper-action]");
+    if (!button) return;
+    const paperId = button.dataset.paperId;
+    const paperTitle = button.dataset.paperTitle || "";
+    if (button.dataset.paperAction === "preview") {
+      window.Layout.openPdfPreview(paperId, "paper", paperTitle);
+    } else if (button.dataset.paperAction === "assign") {
+      openAssign(paperId, paperTitle);
+    } else if (button.dataset.paperAction === "decide") {
+      openDecision(paperId, paperTitle);
+    } else if (button.dataset.paperAction === "delete") {
+      deletePaper(paperId);
+    }
+  };
 }
 
 // ---- ASSIGN REVIEWER MODAL ----
@@ -291,7 +309,13 @@ async function deletePaper(id) {
 
 function escapeHtml(str) {
   if (!str) return "";
-  return String(str).replace(/[&<>]/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;' }[m]));
+  return String(str).replace(/[&<>"']/g, m => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#39;"
+  }[m]));
 }
 
 window.filterPapers = filterPapers;
