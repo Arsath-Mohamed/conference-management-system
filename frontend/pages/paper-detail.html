@@ -127,11 +127,24 @@
         reviewsHtml += '<div class="empty-state" style="padding: 20px; background: var(--bg-secondary); border-radius: 8px;"><p style="color: var(--text-muted); margin: 0;">No reviews available yet. Experts are currently processing the manuscript.</p></div>';
       }
 
-      // 2. Author Actions: Camera-Ready Submission
-      const isAuthor2 = String(paper.authorId) === String(user.id);
-      let finalSubmissionHtml = '';
-      if (isAuthor2 && paper.status === 'accepted') {
-        finalSubmissionHtml = `
+      // 2. Author submission actions
+      let authorSubmissionHtml = '';
+      if (isAuthor && paper.status === 'revision') {
+        authorSubmissionHtml = `
+          <div class="card" style="margin-top: 32px; border: 1px solid var(--warning); background: rgba(245, 158, 11, 0.05);">
+            <div class="card-header"><h4 class="card-title">Revision Requested</h4></div>
+            <div class="card-body">
+              <p style="font-size: 14px; margin-bottom: 16px;">Review the feedback above and upload an updated manuscript as a PDF. Your paper will return to review after submission.</p>
+              <div class="form-group">
+                <label class="form-label">Revised Manuscript (PDF)</label>
+                <input type="file" id="revision-file" class="form-input" accept=".pdf">
+              </div>
+              <button class="btn btn-warning" onclick="uploadRevision()" id="revision-btn">Upload Revised Manuscript</button>
+            </div>
+          </div>
+        `;
+      } else if (isAuthor && paper.status === 'accepted') {
+        authorSubmissionHtml = `
           <div class="card" style="margin-top: 32px; border: 1px solid var(--success); background: rgba(34, 197, 94, 0.05);">
             <div class="card-header"><h4 class="card-title">🚀 Camera-Ready Submission</h4></div>
             <div class="card-body">
@@ -271,7 +284,7 @@
           </div>
         </div>
 
-        ${finalSubmissionHtml}
+        ${authorSubmissionHtml}
         ${reviewsHtml}
         ${reviewerActions}
         ${adminActions}
@@ -285,24 +298,32 @@
       });
     }
 
-    async function uploadFinal() {
-      const fileInput = document.getElementById("final-file");
+    async function uploadPaperFile(endpoint, inputId, buttonId, loadingText, defaultText, successMessage) {
+      const fileInput = document.getElementById(inputId);
       if (!fileInput.files[0]) return window.Layout.showToast("Select a file first", "error");
       
       const formData = new FormData();
       formData.append("file", fileInput.files[0]);
       
-      const btn = document.getElementById("final-btn");
+      const btn = document.getElementById(buttonId);
       try {
-        btn.disabled = true; btn.innerText = "Uploading...";
-        await apiCall(`/papers/${getPaperId()}/final`, { method: 'PUT', body: formData });
-        window.Layout.showToast("Final version uploaded!", "success");
+        btn.disabled = true; btn.innerText = loadingText;
+        await apiCall(`/papers/${getPaperId()}/${endpoint}`, { method: 'PUT', body: formData });
+        window.Layout.showToast(successMessage, "success");
         loadPaperDetail();
       } catch (err) {
         window.Layout.showToast(err.message, "error");
       } finally {
-        btn.disabled = false; btn.innerText = "Upload Final Version";
+        btn.disabled = false; btn.innerText = defaultText;
       }
+    }
+
+    async function uploadFinal() {
+      return uploadPaperFile("final", "final-file", "final-btn", "Uploading...", "Upload Final Version", "Final version uploaded!");
+    }
+
+    async function uploadRevision() {
+      return uploadPaperFile("revision", "revision-file", "revision-btn", "Uploading revised manuscript...", "Upload Revised Manuscript", "Revised manuscript uploaded. The paper is back under review.");
     }
 
     async function submitReview() {

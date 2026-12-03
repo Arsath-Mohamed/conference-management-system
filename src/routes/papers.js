@@ -108,7 +108,7 @@ router.get("/", async (req, res) => {
         return { 
           ...p, 
           isReviewed: !!myReview,
-          reviewDecision: myReview?.decision,
+          reviewDecision: myReview?.recommendation,
           reviewRating: myReview?.rating
         };
       }));
@@ -325,6 +325,49 @@ router.put("/:id/final", isAuthor, uploadRateLimit, upload.single("file"), async
   }
 });
 
+// PUT upload a revised manuscript after a revision decision (Author only)
+router.put("/:id/revision", isAuthor, uploadRateLimit, upload.single("file"), async (req, res) => {
+  let paperSaved = false;
+  try {
+    if (!mongoose.isValidObjectId(req.params.id)) {
+      return await rejectPaperUpload(req, res, 400, "Invalid paper ID.");
+    }
+    const paper = await Paper.findById(req.params.id);
+    if (!paper) return await rejectPaperUpload(req, res, 404, "Paper not found.");
+
+    if (paper.authorId.toString() !== req.user.id) {
+      return await rejectPaperUpload(req, res, 403, "Only the author can upload a revised manuscript.");
+    }
+
+    if (paper.status !== "revision") {
+      return await rejectPaperUpload(req, res, 403, "A revised manuscript can only be uploaded after a revision decision.");
+    }
+    if (!req.file) return res.status(400).json({ success: false, message: "Upload the revised manuscript as a PDF file." });
+    if (!(await hasPdfSignature(req.file.path))) {
+      return await rejectPaperUpload(req, res, 400, "The uploaded file is not a valid PDF.");
+    }
+
+    const previousFiles = [...new Set([paper.file, paper.finalFile].filter(Boolean))];
+    await Review.deleteMany({ paperId: paper._id });
+    paper.file = req.file.filename;
+    paper.finalFile = null;
+    paper.status = "under_review";
+    paper.conclusion = null;
+    paper.decidedAt = null;
+    paper.rebuttals = [];
+    paper.schedule = { date: null, time: null, room: null };
+    await paper.save();
+    paperSaved = true;
+
+    await Promise.all(previousFiles.map(removeUpload));
+    res.json({ success: true, message: "Revised manuscript uploaded successfully.", data: paper });
+  } catch (error) {
+    console.error(`[ERROR] Paper revision upload failed: ${error.message}`);
+    if (req.file && !paperSaved) await removeUpload(req.file.filename);
+    res.status(500).json({ success: false, message: "Internal server error." });
+  }
+});
+
 // ASSIGN Reviewer
 router.put("/:id/assign", isChair, async (req, res) => {
   try {
@@ -446,7 +489,7 @@ router.put("/:id/review", isReviewer, async (req, res) => {
         await sendEmail(
           author.email,
           `Paper Status Update: Reviewed`,
-          `Great news! All reviews for your paper "${paper.title}" have been submitted. You can now view them and submit a rebuttal if needed.`
+          `All reviews for your paper "${paper.title}" have been submitted. The chair will review the feedback and notify you when a decision is recorded. After that, you can view the reviews and submit a rebuttal if needed.`
         );
       }
     }
@@ -559,7 +602,7 @@ router.put("/:id/decision", isChair, async (req, res) => {
 
       if (decision === "revision") {
         emailSubject = `Revision Requested: ${paper.title}`;
-        emailText = `The reviewers have requested revisions for your paper "${paper.title}". Please review the feedback and submit your updated manuscript soon.`;
+        emailText = `The chair has requested revisions for your paper "${paper.title}". Please review the feedback and upload a revised PDF from the paper details page. Your paper will return to review after you submit it.`;
       }
 
       await sendEmail(author.email, emailSubject, emailText);

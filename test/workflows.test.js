@@ -254,6 +254,8 @@ test("author, reviewer, and organizer can complete the conference workflow", asy
       body: { reviewComment: "Clear and useful contribution.", reviewRating: 4, reviewDecision: "accept" }
     });
     assert.equal(review.status, 200);
+    const reviewerPapersAfterReview = await request("/api/papers", { token: reviewerSession.token });
+    assert.equal(reviewerPapersAfterReview.body.data[0].reviewDecision, "accept");
     assert.equal((await request(`/api/papers/${paper._id}/review`, {
       method: "PUT",
       token: reviewerSession.token,
@@ -270,6 +272,55 @@ test("author, reviewer, and organizer can complete the conference workflow", asy
     assert.equal(dashboard.body.data.totalPapers, 1);
     assert.equal(dashboard.body.data.pending, 1);
     assert.equal(dashboard.body.data.users, 4);
+
+    const prematureRevision = new FormData();
+    prematureRevision.append("file", new Blob(["%PDF-1.4 premature"], { type: "application/pdf" }), "premature.pdf");
+    assert.equal((await request(`/api/papers/${paper._id}/revision`, {
+      method: "PUT",
+      token: authorSession.token,
+      body: prematureRevision
+    })).status, 403);
+    assert.deepEqual(
+      (await fs.readdir(uploadDirectory)).filter(file => !preexistingUploads.has(file)),
+      [paper.file]
+    );
+
+    const revisionDecision = await request(`/api/papers/${paper._id}/decision`, {
+      method: "PUT",
+      token: adminSession.token,
+      body: { decision: "revision" }
+    });
+    assert.equal(revisionDecision.status, 200);
+    assert.equal(revisionDecision.body.data.paper.status, "revision");
+    const reviewsDuringRevision = await request(`/api/reviews?paperId=${paper._id}`, { token: authorSession.token });
+    assert.equal(reviewsDuringRevision.body.data.length, 1);
+
+    const revisedVersion = new FormData();
+    revisedVersion.append("file", new Blob(["%PDF-1.4 revised"], { type: "application/pdf" }), "revised.pdf");
+    const revisionUpload = await request(`/api/papers/${paper._id}/revision`, {
+      method: "PUT",
+      token: authorSession.token,
+      body: revisedVersion
+    });
+    assert.equal(revisionUpload.status, 200);
+    assert.equal(revisionUpload.body.data.status, "under_review");
+    assert.notEqual(revisionUpload.body.data.file, paper.file);
+    assert.equal(revisionUpload.body.data.finalFile, null);
+    assert.deepEqual(revisionUpload.body.data.rebuttals, []);
+    uploadedFiles.push(revisionUpload.body.data.file);
+    assert.equal(await Review.countDocuments({ paperId: paper._id }), 0);
+    await assert.rejects(fs.access(path.join(uploadDirectory, paper.file)), { code: "ENOENT" });
+
+    const reviewerPapersAfterRevision = await request("/api/papers", { token: reviewerSession.token });
+    assert.equal(reviewerPapersAfterRevision.body.data[0].isReviewed, false);
+    const reviewAfterRevision = await request(`/api/papers/${paper._id}/review`, {
+      method: "PUT",
+      token: reviewerSession.token,
+      body: { reviewComment: "The revised manuscript addresses the feedback.", reviewRating: 5, reviewDecision: "accept" }
+    });
+    assert.equal(reviewAfterRevision.status, 200);
+    const reviewerPapersAfterRevisionReview = await request("/api/papers", { token: reviewerSession.token });
+    assert.equal(reviewerPapersAfterRevisionReview.body.data[0].reviewDecision, "accept");
 
     const decision = await request(`/api/papers/${paper._id}/decision`, {
       method: "PUT",
