@@ -3,14 +3,14 @@ const fs = require("node:fs");
 const path = require("node:path");
 
 const root = path.join(__dirname, "..");
-const sourceDirectories = ["src", "frontend\\js", "scripts", "test"];
+const sourceDirectories = ["src", "frontend/js", "scripts", "test"];
 const entryFiles = [
   "server.js",
-  "frontend\\js\\landing.js",
-  "frontend\\index.html",
-  "frontend\\css\\landing.css",
-  "frontend\\pages\\dashboard.html",
-  "frontend\\css\\dashboard.css"
+  "frontend/js/landing.js",
+  "frontend/index.html",
+  "frontend/css/landing.css",
+  "frontend/pages/dashboard.html",
+  "frontend/css/dashboard.css"
 ];
 
 function collectJavaScriptFiles(directory) {

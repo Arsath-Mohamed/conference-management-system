@@ -1,5 +1,7 @@
 # Conference Management System
 
+[![CI](https://github.com/Arsath-Mohamed/conference-management-system/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Arsath-Mohamed/conference-management-system/actions/workflows/ci.yml)
+
 A full-stack workspace for managing academic conference submissions from the call for papers through peer review, decisions, and event scheduling.
 
 **Walkthrough:** [Watch the 75-second author, reviewer, and chair screen recording](docs/videos/workflow-demo.mp4), recorded against the local demo.

@@ -24,6 +24,7 @@
       </div>
       
       <form onsubmit="event.preventDefault(); login()">
+        <p id="auth-message" class="auth-message" role="status" aria-live="polite" hidden></p>
         <div class="form-group">
           <label class="form-label">Email address</label>
           <input type="email" id="email" class="form-input" placeholder="you@example.com" required>
